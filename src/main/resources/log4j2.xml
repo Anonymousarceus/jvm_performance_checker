@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <!-- 
+        Log4j2 Configuration for JVM Performance Profiler
+        
+        This configuration sets up logging for the application with:
+        - Console output for important messages
+        - File output for detailed debugging
+        - Different log levels for different components
+    -->
+    
+    <Appenders>
+        <!-- Console Appender - Shows log messages in the console -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n"/>
+        </Console>
+        
+        <!-- File Appender - Saves all logs to a file -->
+        <RollingFile name="RollingFile" fileName="logs/jvm-profiler.log"
+                     filePattern="logs/jvm-profiler-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout>
+                <Pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n</Pattern>
+            </PatternLayout>
+            <Policies>
+                <!-- Roll over daily -->
+                <TimeBasedTriggeringPolicy />
+                <!-- Roll over when file reaches 10MB -->
+                <SizeBasedTriggeringPolicy size="10 MB"/>
+            </Policies>
+            <!-- Keep maximum 30 archived log files -->
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+    </Appenders>
+    
+    <Loggers>
+        <!-- Root logger - catches all log messages -->
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="RollingFile"/>
+        </Root>
+        
+        <!-- Specific loggers for our packages -->
+        <Logger name="com.jvminsights" level="debug" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="RollingFile"/>
+        </Logger>
+        
+        <!-- Reduce verbosity of third-party libraries -->
+        <Logger name="org.jfree" level="warn"/>
+        <Logger name="javax.swing" level="warn"/>
+    </Loggers>
+</Configuration>
